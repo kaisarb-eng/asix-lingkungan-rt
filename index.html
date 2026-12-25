@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light" data-font-size="normal">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0047C1">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Asix Warga">
+  <title>Asix Lingkungan Warga — Portal Kas, Iuran &amp; Layanan Warga Digital</title>
+
+  <!-- Dynamic Favicon, Apple Touch Icon & PWA Manifest (Sejajar di Root) -->
+  <link id="appFavicon" rel="icon" type="image/png" href="/icon-192.png">
+  <link id="appAppleIcon" rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="manifest" href="/manifest.json">
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@600;700&family=Instrument+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..700,0..1,0&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS & Custom Styles -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="antialiased">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[80] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- ====================================================================== -->
+  <!-- ONBOARDING 7 ELEMEN ASIX STUDIO (PALET TETAP #FF6B00, PUTIH, HITAM)    -->
+  <!-- ====================================================================== -->
+  <section id="onboarding-screen" class="asx-onboarding-screen hidden" aria-label="Onboarding Asix Studio">
+    <div class="asx-onboarding-card">
+      <!-- 1. Badge Pil Atas -->
+      <div class="asx-ob-badge">
+        <span class="material-symbols-outlined text-[18px]">check_circle</span>
+        <span>Asix Studio</span>
+      </div>
+
+      <!-- 2. Logo Tengah Bulat Bersih + Fallback -->
+      <div class="asx-ob-logo-wrap">
+        <img id="ob-logo-img" src="/logo-asix.png" alt="Logo Asix Studio" class="w-full h-full object-cover" onerror="this.classList.add('hidden'); document.getElementById('ob-logo-fallback').classList.remove('hidden');">
+        <span id="ob-logo-fallback" class="hidden font-display font-bold text-2xl text-white tracking-wide">ASIX</span>
+      </div>
+
+      <!-- 3. Pil Judul Aplikasi -->
+      <div>
+        <span class="asx-ob-title-pill">Asix Lingkungan Warga</span>
+      </div>
+
+      <!-- 4. Kotak Sambutan Inset -->
+      <div class="asx-ob-inset">
+        <p class="font-display font-bold text-lg text-[#111111]">Selamat Datang di Asix Studio</p>
+        <p class="text-sm font-medium text-[#374151] mt-0.5">Portal Kas, Iuran &amp; Layanan Warga Digital</p>
+        <p class="text-xs font-semibold text-[#FF6B00] mt-2">Tempel link dari team asix di bawah ini</p>
+      </div>
+
+      <!-- 5 & 6. Input Dual-Mode & Tombol CTA Full-Width -->
+      <form id="form-onboarding" class="mt-4 space-y-3 text-left">
+        <input type="text" id="ob-api-input" required autocomplete="off" placeholder="tempel kode dari team asix ke sini" class="asx-ob-input">
+        <p id="ob-status-msg" class="hidden text-xs font-semibold text-center px-2"></p>
+        <button type="submit" id="btn-ob-connect" class="asx-ob-cta">
+          <span id="ob-cta-text">Masuk ke Portal Warga &rarr;</span>
+        </button>
+      </form>
+
+      <!-- 7. Kotak Footer Branding -->
+      <div class="asx-ob-footer">
+        <p class="font-bold text-white">Powered by Asix Studio</p>
+        <p class="text-white/80 text-xs mt-0.5">Ingin punya web app custom sendiri?</p>
+        <p class="mt-1">
+          <a id="ob-support-wa" href="https://wa.me/6285113148357" target="_blank" rel="noopener">Hub Asix Studio 0851-1314-8357</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- APP SHELL UTAMA (SIDEBAR LAPTOP + KANVAS + BOTTOM NAV HP)              -->
+  <!-- ====================================================================== -->
+  <div id="app-shell" class="hidden w-full max-w-full min-h-screen flex overflow-x-clip">
+
+    <!-- COLLAPSIBLE SIDEBAR LAPTOP (>= 768px) -->
+    <aside id="desktop-sidebar" class="asx-sidebar hidden md:flex flex-col justify-between py-4 px-3 select-none">
+      <div class="flex flex-col gap-5">
+        <div class="sb-header-row flex items-center justify-between gap-2 px-1">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img id="sidebar-logo" src="/icon-192.png" alt="Logo" class="w-10 h-10 rounded-full object-cover bg-white shrink-0 shadow" onerror="this.src='/logo-asix.png'">
+            <div class="sb-hide min-w-0">
+              <p id="sidebar-app-name" class="font-headline font-bold text-base text-white truncate leading-tight">Asix Lingkungan Warga</p>
+              <p id="sidebar-address" class="font-mono text-[11px] text-slate-400 truncate mt-0.5">ASX-LRT Portal</p>
+            </div>
+          </div>
+          <button type="button" id="btn-toggle-sidebar" title="Sempitkan / Lebarkan Menu" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center shrink-0 transition-colors">
+            <span class="material-symbols-outlined text-[21px]" id="sidebar-toggle-icon">menu_open</span>
+          </button>
+        </div>
+
+        <!-- 6 Menu Utama (Info Lingkungan PALING AKHIR / KANAN) -->
+        <nav aria-label="Navigasi Utama Laptop" class="flex flex-col gap-1.5">
+          <button type="button" data-nav="beranda" title="Beranda" class="asx-nav-btn sb-center active flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm text-left transition-all">
+            <span class="material-symbols-outlined text-[22px] shrink-0">dashboard</span>
+            <span class="sb-hide truncate">Beranda</span>
+          </button>
+          <button type="button" data-nav="info" title="Pengumuman" class="asx-nav-btn sb-center flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm text-left transition-all">
+            <span class="material-symbols-outlined text-[22px] shrink-0">campaign</span>
+            <span class="sb-hide truncate">Pengumuman</span>
+          </button>
+          <button type="button" data-nav="keuangan" title="Kas & Iuran" class="asx-nav-btn sb-center flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl font-semibold text-sm text-left transition-all">
+            <span class="flex items-center gap-3 min-w-0">
+              <span class="material-symbols-outlined text-[22px] shrink-0">account_balance_wallet</span>
+              <span class="sb-hide truncate">Kas &amp; Iuran</span>
+            </span>
+            <span class="sb-hide warga-lock-dot material-symbols-outlined text-[15px] text-amber-400">lock</span>
+          </button>
+          <button type="button" data-nav="surat" title="Surat Pengantar" class="asx-nav-btn sb-center flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl font-semibold text-sm text-left transition-all">
+            <span class="flex items-center gap-3 min-w-0">
+              <span class="material-symbols-outlined text-[22px] shrink-0">description</span>
+              <span class="sb-hide truncate">Surat Pengantar</span>
+            </span>
+            <span class="sb-hide warga-lock-dot material-symbols-outlined text-[15px] text-amber-400">lock</span>
+          </button>
+          <button type="button" data-nav="kontak" title="Kontak & Aduan" class="asx-nav-btn sb-center flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm text-left transition-all">
+            <span class="material-symbols-outlined text-[22px] shrink-0 text-amber-300">support_agent</span>
+            <span class="sb-hide truncate">Kontak &amp; Aduan</span>
+          </button>
+          <button type="button" data-nav="profil" title="Info Lingkungan" class="asx-nav-btn sb-center flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm text-left transition-all">
+            <span class="material-symbols-outlined text-[22px] shrink-0 text-sky-300">info</span>
+            <span class="sb-hide truncate">Info Lingkungan</span>
+          </button>
+
+          <!-- Panel Admin (Muncul saat login Pengurus/Owner) -->
+          <button type="button" id="sidebar-admin-nav" data-nav="admin" title="Panel Admin" class="asx-nav-btn sb-center hidden mt-2 items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm text-left bg-amber-500/15 text-amber-300 border border-amber-500/30 transition-all">
+            <span class="material-symbols-outlined text-[22px] shrink-0">admin_panel_settings</span>
+            <span class="sb-hide truncate">Panel Admin</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Footer Sidebar -->
+      <div class="flex flex-col gap-2 pt-3 border-t border-white/10">
+        <div id="sync-badge-desktop" class="sb-center px-3 py-2 rounded-xl bg-white/5 text-xs text-slate-300 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+          <span class="sb-hide truncate">Google Sheets Aktif</span>
+        </div>
+        <button type="button" id="sidebar-warga-btn" class="sb-center w-full flex items-center gap-2.5 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-slate-200 transition-all">
+          <span id="sidebar-warga-icon" class="material-symbols-outlined text-[19px] text-amber-400 shrink-0">vpn_key</span>
+          <span id="sidebar-warga-label" class="sb-hide truncate">Masuk PIN Warga</span>
+        </button>
+        <button type="button" id="desktop-admin-btn" class="sb-center w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-sm font-semibold transition-all">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <span id="desktop-admin-icon" class="material-symbols-outlined text-[21px] text-amber-400 shrink-0">lock</span>
+            <span id="desktop-admin-label" class="sb-hide truncate">Login Pengurus</span>
+          </span>
+          <span class="sb-hide material-symbols-outlined text-[18px] text-slate-400">chevron_right</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- KANVAS UTAMA -->
+    <main class="asx-main-canvas flex-1 min-w-0 w-full max-w-full min-h-screen pb-24 md:pb-10 overflow-x-clip flex flex-col">
+
+      <!-- STICKY WRAPPER: RUNNING TEXT DI PALING ATAS + HEADER -->
+      <div class="asx-sticky-top">
+        <div id="running-text-bar" class="asx-running-bar hidden">
+          <span class="asx-running-badge">
+            <span class="material-symbols-outlined text-[17px]">campaign</span>
+            <span id="running-text-badge-label">INFO WARGA</span>
+          </span>
+          <div class="asx-running-track">
+            <span id="running-text-display" class="asx-running-content"></span>
+          </div>
+        </div>
+
+        <header class="asx-header px-3.5 sm:px-5 lg:px-6 py-2.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <img id="mobile-header-logo" src="/icon-192.png" alt="Logo" class="md:hidden w-9 h-9 rounded-full object-cover bg-white border asx-border-std shrink-0" onerror="this.src='/logo-asix.png'">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 min-w-0">
+                <h1 id="header-app-name" class="font-headline font-bold text-lg sm:text-xl lg:text-2xl asx-text-main truncate">Asix Lingkungan Warga</h1>
+                <span id="role-badge-pill" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-bold shrink-0"></span>
+              </div>
+              <p id="header-tagline" class="text-xs sm:text-sm asx-text-muted truncate">Portal Kas, Iuran &amp; Layanan Warga Digital</p>
+            </div>
+          </div>
+
+          <!-- Header Actions: A/A+, Light/Dark, Refresh, Admin -->
+          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button type="button" id="btn-font-toggle" title="Perbesar / Normalkan Ukuran Teks (50+)" class="h-9 px-2.5 rounded-full asx-surface-low border asx-border-std text-xs font-bold asx-text-main hover:opacity-85 transition-all">
+              A+
+            </button>
+            <button type="button" id="btn-theme-toggle" title="Ganti Mode Terang / Gelap" class="w-9 h-9 rounded-full asx-surface-low border asx-border-std flex items-center justify-center asx-text-main hover:opacity-85 transition-all">
+              <span id="theme-toggle-icon" class="material-symbols-outlined text-[20px]">dark_mode</span>
+            </button>
+            <button type="button" id="btn-refresh-all" title="Muat Ulang Data" class="w-9 h-9 rounded-full asx-surface-low border asx-border-std flex items-center justify-center asx-text-main hover:opacity-85 transition-all">
+              <span id="refresh-icon" class="material-symbols-outlined text-[20px]">refresh</span>
+            </button>
+            <button type="button" id="header-admin-btn" class="h-9 px-3 rounded-full bg-[#111318] text-white border border-white/15 flex items-center gap-1.5 text-xs sm:text-sm font-bold shadow-sm hover:opacity-90 transition-all">
+              <span id="header-admin-icon" class="material-symbols-outlined text-[18px] text-amber-400">lock</span>
+              <span id="header-admin-label" class="hidden sm:inline">Pengurus</span>
+            </button>
+          </div>
+        </header>
+      </div>
+
+      <!-- KONTEN HALAMAN -->
+      <div class="w-full max-w-6xl mx-auto px-3.5 sm:px-5 lg:px-6 pt-5 space-y-6 flex-1">
+
+        <!-- ================================================================ -->
+        <!-- VIEW 1: BERANDA (PUBLIK)                                         -->
+        <!-- ================================================================ -->
+        <section id="view-beranda" class="app-view space-y-6">
+          <div id="hero-box" data-hero-anim="fade-slide" class="asx-hero-box relative rounded-[22px] overflow-hidden min-h-[250px] lg:min-h-[285px] flex flex-col justify-end p-4 sm:p-6 lg:p-7 shadow-sm border asx-border-std bg-[#111318]">
+            <img id="hero-banner-img" src="" alt="Banner Lingkungan" class="hidden absolute inset-0 w-full h-full object-cover">
+            <div class="asx-hero-scrim absolute inset-0"></div>
+
+            <div class="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+              <div class="min-w-0 max-w-2xl space-y-2">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full asx-glass-pill text-white text-xs sm:text-sm font-semibold">
+                  <span class="asx-hero-badge-dot w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+                  <span id="hero-wilayah" class="truncate">Memuat wilayah...</span>
+                </div>
+                <h2 id="hero-title" class="asx-hero-title font-display font-bold text-2xl sm:text-3xl lg:text-4xl text-white tracking-tight leading-tight">
+                  Asix Lingkungan Warga
+                </h2>
+                <p id="hero-tagline" class="asx-hero-sub text-sm sm:text-base text-white/90 font-medium">
+                  Transparansi kas, cek iuran multi-bulan &amp; layanan warga digital
+                </p>
+                <p class="font-mono text-xs sm:text-sm text-amber-300 flex items-start gap-1.5 pt-0.5">
+                  <span class="material-symbols-outlined text-[18px] shrink-0 mt-0.5">location_on</span>
+                  <span id="hero-alamat">-</span>
+                </p>
+              </div>
+
+              <div class="asx-glass-dark rounded-2xl p-4 lg:p-5 w-full lg:w-auto lg:min-w-[275px] text-white shrink-0">
+                <div class="flex items-center justify-between text-xs sm:text-sm text-white/85 mb-1">
+                  <span>Saldo Kas Lingkungan</span>
+                  <span class="material-symbols-outlined text-[20px] text-emerald-400">verified</span>
+                </div>
+                <p id="hero-saldo-kas" class="font-mono font-bold text-2xl sm:text-3xl text-white tabular-nums">Rp 0</p>
+                <div class="mt-3 pt-2.5 border-t border-white/20 flex flex-wrap items-center justify-between gap-2 text-xs text-white/90 font-mono tabular-nums">
+                  <span>Masuk: <strong id="hero-kas-masuk" class="text-emerald-300">Rp 0</strong></span>
+                  <span>Keluar: <strong id="hero-kas-keluar" class="text-rose-300">Rp 0</strong></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-7 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-headline font-bold text-xl asx-text-main">Pengumuman Terbaru</h3>
+                <button type="button" data-nav="info" class="text-sm font-bold asx-text-primary hover:underline">Lihat Semua &rarr;</button>
+              </div>
+              <div id="beranda-berita-list" class="space-y-3">
+                <div class="asx-card rounded-2xl p-4 space-y-2"><div class="asx-skeleton h-5 w-2/3"></div><div class="asx-skeleton h-4 w-full"></div></div>
+                <div class="asx-card rounded-2xl p-4 space-y-2"><div class="asx-skeleton h-5 w-1/2"></div><div class="asx-skeleton h-4 w-5/6"></div></div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 space-y-4">
+              <div class="asx-card p-4 rounded-2xl space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-headline font-bold text-lg asx-text-main">Status Layanan Mandiri</h3>
+                  <span class="font-mono text-xs px-2.5 py-0.5 rounded-full asx-surface-low asx-text-muted font-bold">Live</span>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <button type="button" data-nav="surat" class="p-3.5 rounded-xl asx-surface-low hover:opacity-90 text-left transition-all">
+                    <p class="text-xs sm:text-sm asx-text-muted font-semibold">Surat Diproses</p>
+                    <p id="stat-surat-diproses" class="font-mono font-bold text-2xl asx-text-primary mt-1 tabular-nums">0</p>
+                  </button>
+                  <button type="button" id="btn-beranda-aduan" class="p-3.5 rounded-xl asx-surface-low hover:opacity-90 text-left transition-all">
+                    <p class="text-xs sm:text-sm asx-text-muted font-semibold">Aduan Aktif</p>
+                    <p id="stat-aduan-aktif" class="font-mono font-bold text-2xl text-amber-600 mt-1 tabular-nums">0</p>
+                  </button>
+                </div>
+              </div>
+
+              <div class="asx-card p-4 rounded-2xl space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-headline font-bold text-lg asx-text-main">Mutasi Kas Terakhir</h3>
+                  <button type="button" data-nav="keuangan" class="text-sm font-bold asx-text-primary hover:underline">Detail Kas</button>
+                </div>
+                <div id="beranda-kas-list" class="divide-y asx-border-std">
+                  <div class="py-3"><div class="asx-skeleton h-4 w-3/4"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- VIEW 2: PENGUMUMAN & BERITA (PUBLIK)                             -->
+        <!-- ================================================================ -->
+        <section id="view-info" class="app-view hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-headline font-bold text-2xl lg:text-3xl asx-text-main">Pengumuman &amp; Berita Warga</h2>
+              <p class="text-sm asx-text-muted mt-0.5">Agenda kerja bakti, rapat lingkungan, posyandu, dan keamanan</p>
+            </div>
+            <div class="relative w-full sm:w-72">
+              <span class="material-symbols-outlined text-[20px] asx-text-muted absolute left-3.5 top-1/2 -translate-y-1/2">search</span>
+              <input type="search" id="berita-search-input" placeholder="Cari pengumuman..." class="asx-input !pl-10 !rounded-full">
+            </div>
+          </div>
+
+          <div id="berita-kategori-chips" class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+            <button type="button" data-kat="Semua" class="asx-chip kat-chip active px-4 py-2 rounded-full text-sm font-bold shrink-0">Semua</button>
+            <button type="button" data-kat="Kerja Bakti" class="asx-chip kat-chip px-4 py-2 rounded-full text-sm font-bold shrink-0">Kerja Bakti</button>
+            <button type="button" data-kat="Rapat RT" class="asx-chip kat-chip px-4 py-2 rounded-full text-sm font-bold shrink-0">Rapat RT</button>
+            <button type="button" data-kat="Posyandu" class="asx-chip kat-chip px-4 py-2 rounded-full text-sm font-bold shrink-0">Posyandu</button>
+            <button type="button" data-kat="Keamanan" class="asx-chip kat-chip px-4 py-2 rounded-full text-sm font-bold shrink-0">Keamanan</button>
+          </div>
+
+          <div id="berita-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          <div id="berita-pagination" class="flex flex-wrap items-center justify-between gap-2 pt-1"></div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- VIEW 3: KAS & IURAN MULTI-BULAN (GERBANG PIN WARGA)              -->
+        <!-- ================================================================ -->
+        <section id="view-keuangan" class="app-view hidden space-y-5">
+          <div id="keuangan-lock-box" class="asx-card rounded-2xl p-8 text-center space-y-3 hidden">
+            <div class="w-14 h-14 rounded-full asx-bg-primary-soft asx-text-primary flex items-center justify-center mx-auto">
+              <span class="material-symbols-outlined text-3xl">lock</span>
+            </div>
+            <h2 class="font-headline font-bold text-2xl asx-text-main">Area Khusus Warga Terverifikasi</h2>
+            <p class="text-sm asx-text-muted max-w-md mx-auto">Masukkan PIN Warga untuk melihat transparansi kas, riwayat iuran multi-bulan, bayar QRIS, dan unduh kwitansi digital.</p>
+            <button type="button" class="btn-open-pin-gate px-6 py-3 rounded-full asx-bg-primary font-bold text-sm inline-flex items-center gap-2">
+              <span class="material-symbols-outlined text-[20px]">vpn_key</span>
+              <span>Masukkan PIN Warga</span>
+            </button>
+          </div>
+
+          <div id="keuangan-content" class="space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 asx-no-print">
+              <div>
+                <h2 class="font-headline font-bold text-2xl lg:text-3xl asx-text-main">Kas Transparan &amp; Iuran Warga</h2>
+                <p class="text-sm asx-text-muted mt-0.5">Riwayat iuran multi-bulan, bayar QRIS, kwitansi PNG &amp; laporan mutasi kas</p>
+              </div>
+              <button type="button" id="btn-open-bayar-qris-top" class="px-5 py-2.5 rounded-full asx-bg-primary text-sm font-bold inline-flex items-center gap-2 self-start sm:self-auto shadow-sm">
+                <span class="material-symbols-outlined text-[20px]">qr_code_2</span>
+                <span>Bayar Iuran (QRIS / Transfer)</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 asx-no-print">
+              <div class="asx-card p-4 rounded-2xl">
+                <div class="flex items-center justify-between text-xs sm:text-sm font-bold asx-text-muted">
+                  <span>Total Pemasukan</span>
+                  <span class="material-symbols-outlined text-[22px] text-emerald-600">trending_up</span>
+                </div>
+                <p id="keu-total-masuk" class="font-mono font-bold text-2xl text-emerald-600 mt-1.5 tabular-nums">Rp 0</p>
+              </div>
+              <div class="asx-card p-4 rounded-2xl">
+                <div class="flex items-center justify-between text-xs sm:text-sm font-bold asx-text-muted">
+                  <span>Total Pengeluaran</span>
+                  <span class="material-symbols-outlined text-[22px] text-red-600">trending_down</span>
+                </div>
+                <p id="keu-total-keluar" class="font-mono font-bold text-2xl text-red-600 mt-1.5 tabular-nums">Rp 0</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-[#111318] text-white shadow-sm border border-white/10">
+                <div class="flex items-center justify-between text-xs sm:text-sm font-semibold text-white/80">
+                  <span>Saldo Akhir Kas</span>
+                  <span class="material-symbols-outlined text-[22px] text-amber-400">account_balance</span>
+                </div>
+                <p id="keu-saldo-akhir" class="font-mono font-bold text-2xl text-white mt-1.5 tabular-nums">Rp 0</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 overflow-x-auto pb-2 border-b asx-border-std no-scrollbar asx-no-print">
+              <button type="button" id="tab-keu-iuran" data-keutab="iuran" class="asx-chip keu-subtab active px-4 py-2 rounded-full text-sm font-bold shrink-0">Cek Iuran per Blok</button>
+              <button type="button" id="tab-keu-mutasi" data-keutab="mutasi" class="asx-chip keu-subtab px-4 py-2 rounded-full text-sm font-bold shrink-0">Buku Mutasi &amp; Cetak PDF</button>
+            </div>
+
+            <!-- Sub-Panel Iuran -->
+            <div id="panel-keu-iuran" class="space-y-4 asx-no-print">
+              <div class="asx-card p-3.5 rounded-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                  <label class="text-xs font-bold asx-text-muted flex items-center gap-1.5">
+                    <span>Periode:</span>
+                    <input type="month" id="keu-periode-input" class="asx-input !w-auto !py-1.5 !px-3 text-sm font-mono font-bold">
+                  </label>
+                  <button type="button" id="keu-pill-lunas" class="px-3 py-1.5 rounded-full text-xs font-bold badge-lunas cursor-pointer">
+                    Lunas: <strong id="keu-count-lunas" class="font-mono">0</strong>/<span class="keu-count-total font-mono">0</span>
+                  </button>
+                  <button type="button" id="keu-pill-belum" class="px-3 py-1.5 rounded-full text-xs font-bold badge-belum cursor-pointer">
+                    Belum: <strong id="keu-count-belum" class="font-mono">0</strong>/<span class="keu-count-total font-mono">0</span>
+                  </button>
+                  <button type="button" id="keu-pill-reset" class="hidden px-2.5 py-1.5 rounded-full text-xs font-bold asx-surface-low border asx-border-std">Semua &times;</button>
+                </div>
+                <div class="relative w-full lg:w-64">
+                  <span class="material-symbols-outlined text-[20px] asx-text-muted absolute left-3 top-1/2 -translate-y-1/2">search</span>
+                  <input type="search" id="warga-search-input" placeholder="Cari ID, blok, nama..." class="asx-input !pl-9 !py-2 !rounded-full text-sm">
+                </div>
+              </div>
+
+              <div id="blok-filter-chips" class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar"></div>
+
+              <div class="px-3.5 py-2.5 rounded-xl asx-surface-low text-xs sm:text-sm asx-text-muted flex items-center gap-2 border asx-border-std">
+                <span class="material-symbols-outlined text-[19px] asx-text-primary shrink-0">shield_lock</span>
+                <span>Privasi terjaga: Nomor WhatsApp warga disembunyikan. Klik <strong>Riwayat / Kwitansi</strong> untuk melihat 12 bulan atau unduh kwitansi PNG.</span>
+              </div>
+
+              <div class="asx-card rounded-2xl overflow-hidden">
+                <div class="asx-table-wrap asx-table-freeze">
+                  <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                      <tr class="asx-surface-low border-b asx-border-std text-xs font-bold uppercase tracking-wide asx-text-main">
+                        <th class="py-3 px-3 whitespace-nowrap asx-freeze-col">ID Hunian</th>
+                        <th class="py-3 px-3 whitespace-nowrap">Nama Warga</th>
+                        <th class="py-3 px-3 hidden sm:table-cell whitespace-nowrap">Status</th>
+                        <th class="py-3 px-3 whitespace-nowrap">Nominal</th>
+                        <th class="py-3 px-3 whitespace-nowrap">Status Iuran</th>
+                        <th class="py-3 px-3 whitespace-nowrap">Keterangan</th>
+                        <th class="py-3 px-3 text-right whitespace-nowrap">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody id="warga-iuran-tbody" class="divide-y asx-border-std"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div id="warga-pagination" class="flex flex-wrap items-center justify-between gap-2 pt-1"></div>
+            </div>
+
+            <!-- Sub-Panel Mutasi Kas & Cetak PDF -->
+            <div id="panel-keu-mutasi" class="hidden space-y-4">
+              <!-- Kop Khusus Print PDF -->
+              <div class="asx-print-only hidden border-b-2 border-black pb-3 mb-4">
+                <h2 id="print-kas-title" class="font-display font-bold text-2xl text-black">Laporan Mutasi Kas Lingkungan</h2>
+                <p id="print-kas-sub" class="text-sm text-gray-700"></p>
+                <div id="print-kas-summary" class="mt-2 font-mono text-sm font-bold text-black"></div>
+              </div>
+
+              <div class="asx-card p-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-3 asx-no-print">
+                <div class="flex flex-wrap items-center gap-2">
+                  <select id="kas-filter-bulan" class="asx-input !w-auto !py-1.5 text-sm font-semibold">
+                    <option value="">Semua Bulan</option>
+                    <option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option>
+                    <option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option>
+                    <option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option>
+                    <option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
+                  </select>
+                  <select id="kas-filter-tahun" class="asx-input !w-auto !py-1.5 text-sm font-mono font-semibold"></select>
+                  <span id="mutasi-filter-summary" class="text-xs font-mono font-bold asx-text-muted px-2"></span>
+                </div>
+                <button type="button" id="btn-print-kas-pdf" class="px-4 py-2 rounded-full asx-bg-primary text-xs sm:text-sm font-bold inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-[18px]">print</span>
+                  <span>Cetak Laporan PDF</span>
+                </button>
+              </div>
+
+              <div id="mutasi-kas-list" class="space-y-3"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- VIEW 4: SURAT PENGANTAR (GERBANG PIN WARGA)                      -->
+        <!-- ================================================================ -->
+        <section id="view-surat" class="app-view hidden space-y-5">
+          <div id="surat-lock-box" class="asx-card rounded-2xl p-8 text-center space-y-3 hidden">
+            <div class="w-14 h-14 rounded-full asx-bg-primary-soft asx-text-primary flex items-center justify-center mx-auto">
+              <span class="material-symbols-outlined text-3xl">lock</span>
+            </div>
+            <h2 class="font-headline font-bold text-2xl asx-text-main">Layanan Surat Khusus Warga</h2>
+            <p class="text-sm asx-text-muted max-w-md mx-auto">Masukkan PIN Warga untuk mengajukan surat pengantar dan memantau status progresnya.</p>
+            <button type="button" class="btn-open-pin-gate px-6 py-3 rounded-full asx-bg-primary font-bold text-sm inline-flex items-center gap-2">
+              <span class="material-symbols-outlined text-[20px]">vpn_key</span>
+              <span>Masukkan PIN Warga</span>
+            </button>
+          </div>
+
+          <div id="surat-content" class="space-y-5">
+            <div>
+              <h2 class="font-headline font-bold text-2xl lg:text-3xl asx-text-main">Layanan Surat Pengantar Mandiri</h2>
+              <p class="text-sm asx-text-muted mt-0.5">Ajukan surat pengantar secara online dan pantau status pengurus</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <form id="form-surat" class="lg:col-span-5 asx-card p-5 rounded-2xl space-y-3.5 h-fit">
+                <h3 class="font-headline font-bold text-xl asx-text-main">Formulir Pengajuan Baru</h3>
+                <div>
+                  <label for="surat-nama" class="block text-sm font-bold mb-1">Nama Lengkap Pemohon *</label>
+                  <input type="text" id="surat-nama" required placeholder="Contoh: Budi Santoso" class="asx-input">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label for="surat-blok" class="block text-sm font-bold mb-1">Blok / Unit *</label>
+                    <input type="text" id="surat-blok" required placeholder="A01" class="asx-input uppercase font-mono">
+                  </div>
+                  <div>
+                    <label for="surat-wa" class="block text-sm font-bold mb-1">No. WhatsApp *</label>
+                    <input type="tel" id="surat-wa" required placeholder="08123456789" class="asx-input font-mono">
+                  </div>
+                </div>
+                <div>
+                  <label for="surat-jenis" class="block text-sm font-bold mb-1">Jenis Surat *</label>
+                  <select id="surat-jenis" required class="asx-input">
+                    <option value="Domisili">Surat Keterangan Domisili</option>
+                    <option value="KTP">Pengantar Pembuatan / Perubahan KTP</option>
+                    <option value="KK">Pengantar Kartu Keluarga (KK)</option>
+                    <option value="SKTM">Surat Keterangan Tidak Mampu (SKTM)</option>
+                    <option value="Nikah">Pengantar Administrasi Nikah</option>
+                    <option value="Lainnya">Pengantar Administrasi Lainnya</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="surat-keperluan" class="block text-sm font-bold mb-1">Keperluan *</label>
+                  <textarea id="surat-keperluan" rows="3" required placeholder="Tuliskan keperluan surat..." class="asx-input"></textarea>
+                </div>
+                <button type="submit" id="btn-submit-surat" class="w-full py-3 px-5 rounded-full asx-bg-primary font-bold text-sm sm:text-base flex items-center justify-center gap-2">
+                  <span class="material-symbols-outlined text-[20px]">send</span>
+                  <span>Kirim Pengajuan Surat</span>
+                </button>
+              </form>
+
+              <div class="lg:col-span-7 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-headline font-bold text-xl asx-text-main">Pantau Status Pengajuan</h3>
+                  <span class="text-xs asx-text-muted">No. WA disamarkan</span>
+                </div>
+                <div id="surat-status-list" class="space-y-3"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- VIEW 5: KONTAK & ADUAN (DARURAT PUBLIK; DIREKTORI & ADUAN PIN)   -->
+        <!-- ================================================================ -->
+        <section id="view-kontak" class="app-view hidden space-y-5">
+          <div>
+            <h2 class="font-headline font-bold text-2xl lg:text-3xl asx-text-main">Kontak &amp; Aduan Warga</h2>
+            <p class="text-sm asx-text-muted mt-0.5">Tombol darurat 24 jam (publik), direktori pengurus &amp; UMKM, serta kotak aduan</p>
+          </div>
+
+          <div class="flex items-center gap-2 overflow-x-auto pb-2 border-b asx-border-std no-scrollbar">
+            <button type="button" data-ktab="darurat" class="asx-chip kontak-subtab active px-4 py-2 rounded-full text-sm font-bold shrink-0 inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[19px]">sos</span>
+              <span>Tombol Darurat</span>
+            </button>
+            <button type="button" data-ktab="direktori" class="asx-chip kontak-subtab px-4 py-2 rounded-full text-sm font-bold shrink-0 inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[19px]">groups</span>
+              <span>Pengurus &amp; UMKM</span>
+            </button>
+            <button type="button" data-ktab="aduan" class="asx-chip kontak-subtab px-4 py-2 rounded-full text-sm font-bold shrink-0 inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[19px]">report_problem</span>
+              <span>Kotak Aduan</span>
+            </button>
+          </div>
+
+          <!-- Sub-Panel 5A: Tombol Darurat 6 Kartu Dinamis (PUBLIK) -->
+          <div id="kontak-panel-darurat" class="kontak-panel">
+            <div class="relative rounded-[22px] overflow-hidden min-h-[440px] flex flex-col justify-between shadow-md border border-red-900/30 bg-[#111318]">
+              <img id="darurat-banner-img" src="" alt="Latar Pos Siaga" class="hidden absolute inset-0 w-full h-full object-cover">
+              <div class="absolute inset-0 bg-gradient-to-b from-[#111318]/55 via-[#111318]/82 to-[#111318]/96"></div>
+              <div class="relative z-10 p-5 lg:p-7 space-y-2 max-w-2xl">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-600 text-white text-xs font-bold uppercase tracking-wide">
+                  <span class="material-symbols-outlined text-[18px]">warning</span>
+                  <span>Layanan Siaga 24 Jam</span>
+                </span>
+                <h3 class="font-display font-bold text-2xl sm:text-3xl text-white">Tombol Darurat &amp; Pengurus Inti</h3>
+                <p class="text-sm text-white/90">Hubungi petugas keamanan, pimpinan lingkungan, bendahara, atau layanan darurat terdekat dalam 1 klik.</p>
+              </div>
+              <div class="relative z-10 px-4 pb-5 sm:px-6 lg:px-7">
+                <div id="darurat-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-Panel 5B: Direktori Pengurus & UMKM (GERBANG PIN WARGA) -->
+          <div id="kontak-panel-direktori" class="kontak-panel hidden space-y-4">
+            <div id="direktori-lock-box" class="asx-card rounded-2xl p-8 text-center space-y-3 hidden">
+              <span class="material-symbols-outlined text-4xl asx-text-primary">lock</span>
+              <h3 class="font-headline font-bold text-xl">Direktori Khusus Warga</h3>
+              <p class="text-sm asx-text-muted">Masukkan PIN Warga untuk melihat kontak Pengurus &amp; Katalog UMKM lingkungan.</p>
+              <button type="button" class="btn-open-pin-gate px-5 py-2.5 rounded-full asx-bg-primary font-bold text-sm">Masukkan PIN Warga</button>
+            </div>
+            <div id="direktori-content" class="space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+                  <button type="button" data-dirtipe="Semua" class="asx-chip dir-chip active px-4 py-2 rounded-full text-sm font-bold shrink-0">Semua</button>
+                  <button type="button" data-dirtipe="Pengurus" class="asx-chip dir-chip px-4 py-2 rounded-full text-sm font-bold shrink-0">Pengurus</button>
+                  <button type="button" data-dirtipe="UMKM" class="asx-chip dir-chip px-4 py-2 rounded-full text-sm font-bold shrink-0">UMKM Warga</button>
+                </div>
+                <div class="relative w-full sm:w-72">
+                  <span class="material-symbols-outlined text-[20px] asx-text-muted absolute left-3 top-1/2 -translate-y-1/2">search</span>
+                  <input type="search" id="dir-search-input" placeholder="Cari pengurus atau usaha..." class="asx-input !pl-9 !rounded-full text-sm">
+                </div>
+              </div>
+              <div id="direktori-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+          </div>
+
+          <!-- Sub-Panel 5C: Kotak Aduan Warga (GERBANG PIN WARGA) -->
+          <div id="kontak-panel-aduan" class="kontak-panel hidden space-y-4">
+            <div id="aduan-lock-box" class="asx-card rounded-2xl p-8 text-center space-y-3 hidden">
+              <span class="material-symbols-outlined text-4xl asx-text-primary">lock</span>
+              <h3 class="font-headline font-bold text-xl">Kotak Aduan Khusus Warga</h3>
+              <p class="text-sm asx-text-muted">Masukkan PIN Warga untuk mengirim laporan keluhan lingkungan.</p>
+              <button type="button" class="btn-open-pin-gate px-5 py-2.5 rounded-full asx-bg-primary font-bold text-sm">Masukkan PIN Warga</button>
+            </div>
+            <div id="aduan-content" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <form id="form-aduan" class="lg:col-span-5 asx-card p-5 rounded-2xl space-y-3.5 h-fit">
+                <h3 class="font-headline font-bold text-xl asx-text-main">Buat Laporan Baru</h3>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label for="aduan-nama" class="block text-sm font-bold mb-1">Nama Pelapor *</label>
+                    <input type="text" id="aduan-nama" required placeholder="Nama Anda" class="asx-input">
+                  </div>
+                  <div>
+                    <label for="aduan-blok" class="block text-sm font-bold mb-1">Blok / Unit *</label>
+                    <input type="text" id="aduan-blok" required placeholder="B05" class="asx-input uppercase font-mono">
+                  </div>
+                </div>
+                <div>
+                  <label for="aduan-kategori" class="block text-sm font-bold mb-1">Kategori *</label>
+                  <select id="aduan-kategori" required class="asx-input">
+                    <option value="Lampu Jalan">Lampu Jalan / Penerangan</option>
+                    <option value="Sampah">Sampah &amp; Kebersihan</option>
+                    <option value="Keamanan">Keamanan &amp; Ketertiban</option>
+                    <option value="Fasilitas Umum">Fasilitas Umum / Lainnya</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="aduan-deskripsi" class="block text-sm font-bold mb-1">Deskripsi Lokasi &amp; Kendala *</label>
+                  <textarea id="aduan-deskripsi" rows="3" required placeholder="Jelaskan detail laporan..." class="asx-input"></textarea>
+                </div>
+                <div>
+                  <label for="aduan-foto-input" class="block text-sm font-bold mb-1">Upload Foto Bukti (Opsional)</label>
+                  <input type="file" id="aduan-foto-input" accept="image/*" class="block w-full text-xs asx-text-muted file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:font-bold file:bg-blue-50 file:text-blue-700">
+                  <img id="aduan-foto-preview" src="" alt="Pratinjau Aduan" class="hidden mt-2.5 w-full h-36 object-cover rounded-xl border asx-border-std">
+                </div>
+                <button type="submit" id="btn-submit-aduan" class="w-full py-3 px-5 rounded-full bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2">
+                  <span class="material-symbols-outlined text-[20px]">report</span>
+                  <span>Kirim Laporan Aduan</span>
+                </button>
+              </form>
+              <div class="lg:col-span-7 space-y-3">
+                <h3 class="font-headline font-bold text-xl asx-text-main">Daftar Pantau Aduan</h3>
+                <div id="aduan-status-list" class="space-y-3"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- VIEW 6: INFO LINGKUNGAN (PALING KANAN — PROFIL, MAPS, QR PNG)    -->
+        <!-- ================================================================ -->
+        <section id="view-profil" class="app-view hidden space-y-5">
+          <div>
+            <h2 class="font-headline font-bold text-2xl lg:text-3xl asx-text-main">Info Lingkungan &amp; Kartu QR Portal</h2>
+            <p class="text-sm asx-text-muted mt-0.5">Profil sekretariat, jam layanan, media sosial, peta lokasi &amp; QR Code akses cepat</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Profil & Tampilan -->
+            <div class="lg:col-span-7 space-y-4">
+              <div class="asx-card p-5 rounded-2xl space-y-4">
+                <div class="flex items-center gap-3.5">
+                  <img id="info-logo" src="/icon-192.png" alt="Logo Lingkungan" class="w-16 h-16 rounded-2xl object-cover bg-white border asx-border-std shrink-0" onerror="this.src='/logo-asix.png'">
+                  <div class="min-w-0">
+                    <h3 id="info-nama" class="font-headline font-bold text-2xl asx-text-main leading-tight">Asix Lingkungan Warga</h3>
+                    <p id="info-wilayah" class="text-sm font-semibold asx-text-primary mt-0.5">-</p>
+                    <p id="info-tagline" class="text-xs sm:text-sm asx-text-muted mt-0.5">-</p>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm pt-2 border-t asx-border-std">
+                  <div class="p-3 rounded-xl asx-surface-low">
+                    <p class="text-xs font-bold asx-text-muted uppercase">Alamat Sekretariat</p>
+                    <p id="info-alamat" class="font-semibold mt-1">-</p>
+                  </div>
+                  <div class="p-3 rounded-xl asx-surface-low">
+                    <p class="text-xs font-bold asx-text-muted uppercase">Jam Operasional</p>
+                    <p id="info-jam" class="font-semibold mt-1">-</p>
+                  </div>
+                  <div class="p-3 rounded-xl asx-surface-low sm:col-span-2">
+                    <p class="text-xs font-bold asx-text-muted uppercase">Rekening Kas Resmi</p>
+                    <p id="info-rekening" class="font-mono font-semibold mt-1">-</p>
+                  </div>
+                </div>
+
+                <!-- Medsos & Kontak WA -->
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <a id="btn-info-wa" href="#" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold inline-flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[19px]">chat</span>
+                    <span>Hubungi Pengurus</span>
+                  </a>
+                  <div id="info-medsos-links" class="flex flex-wrap items-center gap-2"></div>
+                </div>
+
+                <!-- Pengaturan Tampilan Cepat (Ramah Usia 50+) -->
+                <div class="pt-3 border-t asx-border-std flex flex-wrap items-center justify-between gap-3">
+                  <span class="text-xs sm:text-sm font-bold asx-text-muted">Kenyamanan Baca &amp; Tampilan:</span>
+                  <div class="flex items-center gap-2">
+                    <button type="button" id="btn-info-font-toggle" class="px-3.5 py-2 rounded-full asx-surface-low border asx-border-std text-xs font-bold">Ukuran Teks: A / A+</button>
+                    <button type="button" id="btn-info-theme-toggle" class="px-3.5 py-2 rounded-full asx-surface-low border asx-border-std text-xs font-bold">Mode Terang / Gelap</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Peta Lokasi Google Maps -->
+              <div class="asx-card p-5 rounded-2xl space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-headline font-bold text-lg asx-text-main flex items-center gap-1.5">
+                    <span class="material-symbols-outlined asx-text-primary">map</span>
+                    <span>Peta Lokasi Sekretariat</span>
+                  </h3>
+                  <a id="info-maps-btn" href="#" target="_blank" rel="noopener" class="hidden text-xs sm:text-sm font-bold asx-text-primary hover:underline">Buka di Google Maps &rarr;</a>
+                </div>
+                <div id="info-maps-wrap" class="w-full h-56 rounded-xl overflow-hidden asx-surface-low border asx-border-std flex items-center justify-center text-sm asx-text-muted">
+                  Lokasi peta belum diatur Owner.
+                </div>
+              </div>
+            </div>
+
+            <!-- Kartu QR Code PNG -->
+            <div class="lg:col-span-5 space-y-4">
+              <div class="asx-card p-5 rounded-2xl space-y-4 text-center">
+                <div>
+                  <span class="px-3 py-1 rounded-full asx-bg-primary-soft asx-text-primary text-xs font-bold">Akses Cepat Tanpa Onboarding</span>
+                  <h3 class="font-headline font-bold text-xl asx-text-main mt-2">Kartu QR Code Portal Warga</h3>
+                  <p class="text-xs sm:text-sm asx-text-muted mt-0.5">Cetak &amp; tempel di papan pengumuman / Pos Security agar warga langsung masuk portal.</p>
+                </div>
+                <div class="flex justify-center">
+                  <canvas id="info-qr-canvas" width="540" height="680" class="w-full max-w-[290px] rounded-2xl border asx-border-std shadow-sm"></canvas>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <button type="button" id="btn-download-info-qr" class="flex-1 py-2.5 px-4 rounded-full asx-bg-primary text-sm font-bold inline-flex items-center justify-center gap-1.5">
+                    <span class="material-symbols-outlined text-[19px]">download</span>
+                    <span>Unduh Kartu QR (PNG)</span>
+                  </button>
+                  <button type="button" id="btn-copy-app-link" class="py-2.5 px-4 rounded-full asx-surface-low border asx-border-std text-sm font-bold inline-flex items-center justify-center gap-1.5">
+                    <span class="material-symbols-outlined text-[18px]">content_copy</span>
+                    <span>Salin Link</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Watermark Asix Studio (Palet Tetap) -->
+              <div class="asx-watermark-bar rounded-2xl p-4 text-center text-xs space-y-1">
+                <p class="font-bold text-sm">Powered by Asix Studio</p>
+                <p class="text-white/80">Ingin punya web app custom untuk lingkungan atau usaha Anda?</p>
+                <p><a id="watermark-wa-link" href="https://wa.me/6285113148357" target="_blank" rel="noopener">Hub Asix Studio 0851-1314-8357</a></p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- VIEW 7: PANEL ADMIN RBAC (PENGURUS / OWNER)                      -->
+        <!-- ================================================================ -->
+        <section id="view-admin" class="app-view hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-[#111318] text-white border border-white/10">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2">
+                <span id="admin-role-badge" class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-mono text-xs font-bold uppercase">OWNER</span>
+                <span id="admin-actor-name" class="text-xs text-slate-300 font-semibold">-</span>
+              </div>
+              <h2 class="font-headline font-bold text-2xl">Panel Manajemen Lingkungan</h2>
+            </div>
+            <div class="flex items-center gap-2 self-start sm:self-auto">
+              <!-- Ikon Kunci Tersembunyi KHUSUS OWNER (Ganti Backend / Reset Onboarding) -->
+              <button type="button" id="btn-owner-key-backend" data-owner-only="true" title="Pengaturan Koneksi Backend (Khusus Owner)" class="hidden w-10 h-10 rounded-full bg-white/10 hover:bg-[#FF6B00] text-amber-300 hover:text-white flex items-center justify-center transition-colors">
+                <span class="material-symbols-outlined text-[21px]">key</span>
+              </button>
+              <button type="button" id="btn-admin-logout" class="px-4 py-2 rounded-full bg-red-600 hover:bg-red-700 text-white text-sm font-bold inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[19px]">logout</span>
+                <span>Keluar</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Tab Admin (RBAC) -->
+          <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+            <button type="button" data-admtab="warga" class="asx-chip adm-tab active px-4 py-2 rounded-full text-sm font-bold shrink-0">Warga &amp; Iuran (<span id="adm-tab-warga-count">0</span>)</button>
+            <button type="button" data-admtab="kas" data-owner-only="true" class="asx-chip adm-tab px-4 py-2 rounded-full text-sm font-bold shrink-0">Kas &amp; Nota</button>
+            <button type="button" data-admtab="berita" class="asx-chip adm-tab px-4 py-2 rounded-full text-sm font-bold shrink-0">Pengumuman</button>
+            <button type="button" data-admtab="layanan" class="asx-chip adm-tab px-4 py-2 rounded-full text-sm font-bold shrink-0">Surat &amp; Aduan</button>
+            <button type="button" data-admtab="direktori" data-owner-only="true" class="asx-chip adm-tab px-4 py-2 rounded-full text-sm font-bold shrink-0">Direktori</button>
+            <button type="button" data-admtab="pin" class="asx-chip adm-tab px-4 py-2 rounded-full text-sm font-bold shrink-0">PIN Warga</button>
+            <button type="button" data-admtab="settings" data-owner-only="true" class="asx-chip adm-tab px-4 py-2 rounded-full text-sm font-bold shrink-0">White-Label &amp; QR</button>
+            <button type="button" data-admtab="logs" data-owner-only="true" class="asx-chip adm-tab px-4 py-2 rounded-full text-sm font-bold shrink-0">Log Aktivitas</button>
+          </div>
+
+          <!-- ADM 1: WARGA & IURAN -->
+          <div id="adm-panel-warga" class="adm-panel space-y-4">
+            <div class="asx-card p-3.5 rounded-2xl flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <input type="month" id="adm-periode-input" class="asx-input !w-auto !py-1.5 !px-3 text-sm font-mono font-bold">
+                <input type="search" id="adm-warga-search" placeholder="Cari ID, nama, WA, ket..." class="asx-input !w-full sm:!w-56 !py-1.5 !rounded-full text-sm">
+                <button type="button" id="adm-pill-lunas" class="px-3 py-1.5 rounded-full text-xs font-bold badge-lunas cursor-pointer">
+                  Lunas: <strong id="adm-count-lunas" class="font-mono">0</strong>/<span class="adm-count-total font-mono">0</span>
+                </button>
+                <button type="button" id="adm-pill-belum" class="px-3 py-1.5 rounded-full text-xs font-bold badge-belum cursor-pointer">
+                  Belum: <strong id="adm-count-belum" class="font-mono">0</strong>/<span class="adm-count-total font-mono">0</span>
+                </button>
+                <button type="button" id="adm-pill-reset" class="hidden px-2.5 py-1.5 rounded-full text-xs font-bold asx-surface-low border asx-border-std">Semua &times;</button>
+              </div>
+              <div class="flex flex-wrap items-center gap-2" data-owner-only="true">
+                <button type="button" id="btn-adm-add-warga" class="px-4 py-2 rounded-full asx-bg-primary text-xs sm:text-sm font-bold inline-flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[18px]">person_add</span>
+                  <span>Tambah Unit</span>
+                </button>
+                <button type="button" id="btn-open-csv-modal" class="px-3.5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[18px]">upload_file</span>
+                  <span>Import CSV</span>
+                </button>
+                <button type="button" id="btn-export-csv" class="px-3.5 py-2 rounded-full asx-surface-low border asx-border-std text-xs sm:text-sm font-bold inline-flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[18px]">download</span>
+                  <span>Unduh CSV</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="asx-card rounded-2xl overflow-hidden">
+              <div class="asx-table-wrap asx-table-freeze">
+                <table class="w-full text-left border-collapse text-sm">
+                  <thead>
+                    <tr class="asx-surface-low border-b asx-border-std font-bold uppercase text-xs">
+                      <th class="py-3 px-3 whitespace-nowrap asx-freeze-col">ID Hunian</th>
+                      <th class="py-3 px-3 whitespace-nowrap">Nama Warga</th>
+                      <th class="py-3 px-3 whitespace-nowrap" data-owner-only="true">No. WA</th>
+                      <th class="py-3 px-3 whitespace-nowrap">Nominal</th>
+                      <th class="py-3 px-3 whitespace-nowrap">Status Iuran</th>
+                      <th class="py-3 px-3 whitespace-nowrap">Keterangan (Auto-Save)</th>
+                      <th class="py-3 px-3 text-right whitespace-nowrap">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adm-warga-tbody" class="divide-y asx-border-std"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ADM 2: KAS & NOTA (OWNER ONLY) -->
+          <div id="adm-panel-kas" class="adm-panel hidden space-y-4">
+            <div class="flex justify-between items-center gap-3">
+              <h3 class="font-headline font-bold text-xl">Kelola Mutasi Kas &amp; Bukti Nota</h3>
+              <button type="button" id="btn-adm-add-kas" class="px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[19px]">add_circle</span>
+                <span>Catat Kas</span>
+              </button>
+            </div>
+            <div id="adm-kas-list" class="space-y-3"></div>
+          </div>
+
+          <!-- ADM 3: BERITA -->
+          <div id="adm-panel-berita" class="adm-panel hidden space-y-4">
+            <div class="flex justify-between items-center gap-3">
+              <h3 class="font-headline font-bold text-xl">Kelola Pengumuman &amp; Berita</h3>
+              <button type="button" id="btn-adm-add-berita" class="px-4 py-2 rounded-full asx-bg-primary text-sm font-bold inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[19px]">post_add</span>
+                <span>Tulis Pengumuman</span>
+              </button>
+            </div>
+            <div id="adm-berita-list" class="space-y-3"></div>
+          </div>
+
+          <!-- ADM 4: SURAT & ADUAN -->
+          <div id="adm-panel-layanan" class="adm-panel hidden space-y-6">
+            <div class="space-y-3">
+              <h3 class="font-headline font-bold text-xl">Pengajuan Surat Pengantar</h3>
+              <div id="adm-surat-list" class="space-y-3"></div>
+            </div>
+            <div class="space-y-3">
+              <h3 class="font-headline font-bold text-xl">Laporan Aduan Warga</h3>
+              <div id="adm-aduan-list" class="space-y-3"></div>
+            </div>
+          </div>
+
+          <!-- ADM 5: DIREKTORI (OWNER ONLY) -->
+          <div id="adm-panel-direktori" class="adm-panel hidden space-y-4">
+            <div class="flex justify-between items-center gap-3">
+              <h3 class="font-headline font-bold text-xl">Kelola Pengurus &amp; UMKM</h3>
+              <button type="button" id="btn-adm-add-dir" class="px-4 py-2 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[19px]">add_business</span>
+                <span>Tambah Direktori</span>
+              </button>
+            </div>
+            <div id="adm-direktori-list" class="space-y-3"></div>
+          </div>
+
+          <!-- ADM 6: UBAH PIN WARGA (PENGURUS & OWNER) -->
+          <div id="adm-panel-pin" class="adm-panel hidden">
+            <form id="form-update-pin-warga" class="asx-card p-5 rounded-2xl max-w-md space-y-4">
+              <div>
+                <h3 class="font-headline font-bold text-xl">Ubah PIN Akses Warga</h3>
+                <p class="text-xs sm:text-sm asx-text-muted mt-1">Setiap kali PIN diubah, versi PIN otomatis naik sehingga perangkat warga yang masih aktif akan diminta memasukkan PIN baru.</p>
+              </div>
+              <div>
+                <label for="adm-new-pin-warga" class="block text-sm font-bold mb-1">PIN Warga Baru (min. 4 karakter)</label>
+                <div class="relative">
+                  <input type="password" id="adm-new-pin-warga" required minlength="4" placeholder="Contoh: warga2027" class="asx-input !pr-11">
+                  <button type="button" data-toggle-pass="adm-new-pin-warga" class="absolute right-3 top-1/2 -translate-y-1/2 asx-text-muted"><span class="material-symbols-outlined text-[21px]">visibility</span></button>
+                </div>
+              </div>
+              <button type="submit" id="btn-save-pin-warga" class="px-6 py-2.5 rounded-full asx-bg-primary text-sm font-bold">Simpan PIN Warga Baru</button>
+            </form>
+          </div>
+
+          <!-- ADM 7: PENGATURAN WHITE-LABEL, TEMA, MEDIA, QRIS & QR PNG (OWNER ONLY) -->
+          <form id="adm-panel-settings" class="adm-panel hidden space-y-5">
+            <!-- Tema & Hero -->
+            <div class="asx-card p-5 rounded-2xl space-y-4">
+              <h3 class="font-headline font-bold text-xl">Tema Warna, Mode &amp; Animasi Hero</h3>
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <button type="button" data-theme-color="#0047C1" class="asx-swatch" style="background:#0047C1" title="Biru Royal"></button>
+                  <button type="button" data-theme-color="#006D30" class="asx-swatch" style="background:#006D30" title="Hijau Emerald"></button>
+                  <button type="button" data-theme-color="#0F766E" class="asx-swatch" style="background:#0F766E" title="Teal Modern"></button>
+                  <button type="button" data-theme-color="#D97707" class="asx-swatch" style="background:#D97707" title="Oranye Emas"></button>
+                  <button type="button" data-theme-color="#B91C1C" class="asx-swatch" style="background:#B91C1C" title="Merah Tegas"></button>
+                  <button type="button" data-theme-color="#6D28D9" class="asx-swatch" style="background:#6D28D9" title="Ungu Elegan"></button>
+                  <button type="button" data-theme-color="#1E293B" class="asx-swatch" style="background:#1E293B" title="Slate Gelap"></button>
+                </div>
+                <div class="flex items-center gap-2">
+                  <input type="color" id="set-warna-tema" value="#0047C1" class="w-10 h-10 rounded-xl border asx-border-std cursor-pointer p-0.5">
+                  <span id="set-warna-tema-hex" class="font-mono text-sm font-bold uppercase">#0047C1</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label for="set-hero-anim" class="block text-sm font-bold mb-1">Animasi Hero Text</label>
+                  <select id="set-hero-anim" class="asx-input">
+                    <option value="fade-slide">Fade Slide (Default)</option>
+                    <option value="wave-reveal">Wave Reveal (Gelombang Huruf)</option>
+                    <option value="badge-pulse">Badge Pulse</option>
+                    <option value="none">Tanpa Animasi (None)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="set-theme-default" class="block text-sm font-bold mb-1">Mode Bawaan</label>
+                  <select id="set-theme-default" class="asx-input">
+                    <option value="light">Terang (Light Mode)</option>
+                    <option value="dark">Gelap (Dark Mode)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="space-y-2 pt-2 border-t asx-border-std">
+                <div class="flex items-center justify-between">
+                  <label for="set-running-text" class="text-sm font-bold">Running Text (Sticky di Atas Header)</label>
+                  <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
+                    <input type="checkbox" id="set-running-text-active" checked class="rounded w-4 h-4">
+                    <span>Aktifkan</span>
+                  </label>
+                </div>
+                <textarea id="set-running-text" rows="2" class="asx-input" placeholder="Teks pengumuman berjalan..."></textarea>
+              </div>
+            </div>
+
+            <!-- Identitas White-Label & Kontak -->
+            <div class="asx-card p-5 rounded-2xl space-y-4">
+              <h3 class="font-headline font-bold text-xl">Identitas Lingkungan, Blok &amp; Kontak</h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <div><label class="block text-xs font-bold mb-1">Nama Aplikasi</label><input type="text" id="set-nama-aplikasi" required class="asx-input"></div>
+                <div><label class="block text-xs font-bold mb-1">Judul Wilayah</label><input type="text" id="set-judul-wilayah" required class="asx-input"></div>
+                <div class="md:col-span-2"><label class="block text-xs font-bold mb-1">Tagline</label><input type="text" id="set-tagline" class="asx-input"></div>
+                <div class="md:col-span-2"><label class="block text-xs font-bold mb-1">Alamat Sekretariat</label><input type="text" id="set-alamat" class="asx-input"></div>
+                <div><label class="block text-xs font-bold mb-1">Nominal Iuran Standar (Rp)</label><input type="number" id="set-nominal-iuran" min="0" class="asx-input font-mono"></div>
+                <div><label class="block text-xs font-bold mb-1">Daftar Blok (pisahkan koma)</label><input type="text" id="set-daftar-blok" placeholder="A,B,C,D" class="asx-input font-mono uppercase"></div>
+                <div><label class="block text-xs font-bold mb-1">Prefix ID Hunian</label><input type="text" id="set-prefix-id" placeholder="WG-" class="asx-input font-mono uppercase"></div>
+                <div><label class="block text-xs font-bold mb-1">WA Support Watermark</label><input type="text" id="set-wa-support" placeholder="0851-1314-8357" class="asx-input font-mono"></div>
+                <div><label class="block text-xs font-bold mb-1">Jam Operasional</label><input type="text" id="set-jam-operasional" class="asx-input"></div>
+                <div><label class="block text-xs font-bold mb-1">Info Rekening Kas</label><input type="text" id="set-info-rekening" class="asx-input"></div>
+                <div><label class="block text-xs font-bold mb-1">WA Ketua / Pengurus Utama (62...)</label><input type="text" id="set-no-ketua" class="asx-input font-mono"></div>
+                <div><label class="block text-xs font-bold mb-1">WA Bendahara (Konfirmasi Iuran)</label><input type="text" id="set-no-bendahara" class="asx-input font-mono"></div>
+                <div><label class="block text-xs font-bold mb-1">Link Grup WA Warga</label><input type="url" id="set-grup-wa" placeholder="https://chat.whatsapp.com/..." class="asx-input"></div>
+                <div><label class="block text-xs font-bold mb-1">Link Instagram</label><input type="url" id="set-medsos-ig" placeholder="https://instagram.com/..." class="asx-input"></div>
+                <div><label class="block text-xs font-bold mb-1">Link Facebook</label><input type="url" id="set-medsos-fb" placeholder="https://facebook.com/..." class="asx-input"></div>
+                <div><label class="block text-xs font-bold mb-1">Link YouTube</label><input type="url" id="set-medsos-yt" placeholder="https://youtube.com/..." class="asx-input"></div>
+                <div><label class="block text-xs font-bold mb-1">Link Google Maps (Tombol Buka Peta)</label><input type="url" id="set-maps-url" placeholder="https://maps.google.com/..." class="asx-input"></div>
+                <div><label class="block text-xs font-bold mb-1">URL Embed Google Maps (src iframe)</label><input type="url" id="set-maps-embed" placeholder="https://www.google.com/maps/embed?..." class="asx-input"></div>
+              </div>
+
+              <!-- 6 Kartu Darurat Dinamis -->
+              <div class="pt-3 border-t asx-border-std space-y-2.5">
+                <h4 class="font-headline font-bold text-base">6 Kartu Tombol Darurat Dinamis</h4>
+                <div id="set-darurat-container" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+              </div>
+            </div>
+
+            <!-- Upload Media & QRIS (Tanpa Input URL Drive Manual) -->
+            <div class="asx-card p-5 rounded-2xl space-y-4">
+              <h3 class="font-headline font-bold text-xl">Upload Logo, Banner &amp; Gambar QRIS</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="p-3 rounded-xl asx-surface-low space-y-2">
+                  <p class="text-xs font-bold">Logo Aplikasi (max 400px)</p>
+                  <img id="prev-set-logo" src="" alt="" class="hidden w-16 h-16 rounded-xl object-cover bg-white border asx-border-std">
+                  <input type="file" id="file-set-logo" accept="image/*" class="block w-full text-xs">
+                  <button type="button" data-reset-media="logo" class="text-xs font-bold text-red-600 hover:underline">Reset Logo</button>
+                </div>
+                <div class="p-3 rounded-xl asx-surface-low space-y-2">
+                  <p class="text-xs font-bold">Banner Hero (max 800px)</p>
+                  <img id="prev-set-hero" src="" alt="" class="hidden w-full h-20 rounded-xl object-cover border asx-border-std">
+                  <input type="file" id="file-set-hero" accept="image/*" class="block w-full text-xs">
+                  <button type="button" data-reset-media="hero" class="text-xs font-bold text-red-600 hover:underline">Reset Banner</button>
+                </div>
+                <div class="p-3 rounded-xl asx-surface-low space-y-2">
+                  <p class="text-xs font-bold">Banner Darurat (max 800px)</p>
+                  <img id="prev-set-darurat" src="" alt="" class="hidden w-full h-20 rounded-xl object-cover border asx-border-std">
+                  <input type="file" id="file-set-darurat" accept="image/*" class="block w-full text-xs">
+                  <button type="button" data-reset-media="darurat" class="text-xs font-bold text-red-600 hover:underline">Reset Banner</button>
+                </div>
+                <div class="p-3 rounded-xl asx-surface-low space-y-2">
+                  <p class="text-xs font-bold">Gambar QRIS Pembayaran</p>
+                  <img id="prev-set-qris" src="" alt="" class="hidden w-24 h-24 rounded-xl object-contain bg-white border asx-border-std">
+                  <input type="file" id="file-set-qris" accept="image/*" class="block w-full text-xs">
+                  <button type="button" data-reset-media="qris" class="text-xs font-bold text-red-600 hover:underline">Reset QRIS</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Kredensial & Generator QR Admin -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <div class="lg:col-span-7 asx-card p-5 rounded-2xl space-y-3.5">
+                <h3 class="font-headline font-bold text-xl">Keamanan Password (SHA-256)</h3>
+                <p class="text-xs asx-text-muted">Kosongkan kolom password jika tidak ingin mengganti.</p>
+                <div>
+                  <label class="block text-xs font-bold mb-1">Password Baru Owner / Ketua</label>
+                  <div class="relative">
+                    <input type="password" id="set-new-owner-pass" placeholder="Min. 4 karakter..." class="asx-input !pr-11">
+                    <button type="button" data-toggle-pass="set-new-owner-pass" class="absolute right-3 top-1/2 -translate-y-1/2 asx-text-muted"><span class="material-symbols-outlined text-[20px]">visibility</span></button>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">Password Baru Pengurus / Operator</label>
+                  <div class="relative">
+                    <input type="password" id="set-new-pengurus-pass" placeholder="Min. 4 karakter..." class="asx-input !pr-11">
+                    <button type="button" data-toggle-pass="set-new-pengurus-pass" class="absolute right-3 top-1/2 -translate-y-1/2 asx-text-muted"><span class="material-symbols-outlined text-[20px]">visibility</span></button>
+                  </div>
+                </div>
+                <div class="pt-2">
+                  <button type="submit" id="btn-save-settings" class="w-full sm:w-auto px-7 py-3 rounded-full asx-bg-primary text-sm sm:text-base font-bold shadow-sm">
+                    Simpan Semua Pengaturan
+                  </button>
+                </div>
+              </div>
+
+              <div class="lg:col-span-5 asx-card p-5 rounded-2xl text-center space-y-3">
+                <h3 class="font-headline font-bold text-lg">Generator Kartu QR Admin</h3>
+                <canvas id="admin-qr-canvas" width="540" height="680" class="w-full max-w-[230px] mx-auto rounded-xl border asx-border-std"></canvas>
+                <button type="button" id="btn-download-admin-qr" class="w-full py-2.5 px-4 rounded-full asx-bg-primary text-sm font-bold inline-flex items-center justify-center gap-1.5">
+                  <span class="material-symbols-outlined text-[18px]">download</span>
+                  <span>Unduh Kartu QR PNG</span>
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- ADM 8: LOG AKTIVITAS (OWNER ONLY) -->
+          <div id="adm-panel-logs" class="adm-panel hidden space-y-3">
+            <h3 class="font-headline font-bold text-xl">Audit Log Aktivitas Sensitif</h3>
+            <div class="asx-card rounded-2xl overflow-hidden">
+              <div class="asx-table-wrap">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="asx-surface-low border-b asx-border-std font-bold uppercase text-xs">
+                      <th class="py-3 px-3 whitespace-nowrap">Waktu</th>
+                      <th class="py-3 px-3 whitespace-nowrap">Aktor</th>
+                      <th class="py-3 px-3 whitespace-nowrap">Aksi</th>
+                      <th class="py-3 px-3 whitespace-nowrap">Target</th>
+                      <th class="py-3 px-3">Detail</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adm-logs-tbody" class="divide-y asx-border-std"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- FLOATING WA ADAPTIF (46x46px BULAT DI HP, PIL PENUH DI LAPTOP) -->
+  <a id="floating-wa-btn" href="https://wa.me/6285113148357" target="_blank" rel="noopener" class="asx-floating-wa hidden" aria-label="Chat WhatsApp Pengurus">
+    <span class="material-symbols-outlined text-[22px]">chat</span>
+    <span class="asx-wa-label">Hubungi Pengurus</span>
+  </a>
+
+  <!-- BOTTOM NAVIGATION HP 6 IKON (< 768px — INFO LINGKUNGAN PALING KANAN) -->
+  <nav id="mobile-bottom-nav" aria-label="Navigasi Bawah HP" class="md:hidden hidden fixed bottom-0 left-0 right-0 z-30 w-full asx-bottom-nav px-1.5 pt-1.5">
+    <div class="w-full grid grid-cols-6 gap-1">
+      <button type="button" data-mnav="beranda" class="asx-mnav-btn active"><span class="material-symbols-outlined">home</span><span class="asx-mnav-lbl">Beranda</span></button>
+      <button type="button" data-mnav="info" class="asx-mnav-btn"><span class="material-symbols-outlined">campaign</span><span class="asx-mnav-lbl">Berita</span></button>
+      <button type="button" data-mnav="keuangan" class="asx-mnav-btn"><span class="material-symbols-outlined">account_balance_wallet</span><span class="asx-mnav-lbl">Kas</span></button>
+      <button type="button" data-mnav="surat" class="asx-mnav-btn"><span class="material-symbols-outlined">description</span><span class="asx-mnav-lbl">Surat</span></button>
+      <button type="button" data-mnav="kontak" class="asx-mnav-btn"><span class="material-symbols-outlined">support_agent</span><span class="asx-mnav-lbl">Kontak</span></button>
+      <button type="button" data-mnav="profil" class="asx-mnav-btn"><span class="material-symbols-outlined">info</span><span class="asx-mnav-lbl">Info</span></button>
+    </div>
+  </nav>
+
+  <!-- ====================================================================== -->
+  <!-- CUSTOM MODALS (TANPA DIALOG BAWAAN BROWSER)                            -->
+  <!-- ====================================================================== -->
+
+  <!-- 1. Modal PIN Warga -->
+  <dialog id="modal-pin-warga" class="asx-modal max-w-sm w-[calc(100%-2rem)]">
+    <div class="flex items-center gap-3 mb-4">
+      <div class="w-11 h-11 rounded-full asx-bg-primary-soft asx-text-primary flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-[24px]">vpn_key</span>
+      </div>
+      <div>
+        <h3 class="font-headline font-bold text-xl">Verifikasi PIN Warga</h3>
+        <p class="text-xs asx-text-muted">Buka akses Kas &amp; Iuran, Surat, Direktori &amp; Aduan</p>
+      </div>
+    </div>
+    <form id="form-pin-warga" class="space-y-4">
+      <div class="relative">
+        <input type="password" id="input-pin-warga" required placeholder="Masukkan PIN Warga..." class="asx-input !pr-11">
+        <button type="button" data-toggle-pass="input-pin-warga" class="absolute right-3 top-1/2 -translate-y-1/2 asx-text-muted"><span class="material-symbols-outlined text-[21px]">visibility</span></button>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" data-close-modal="modal-pin-warga" class="px-4 py-2 rounded-full border asx-border-std text-sm font-bold">Batal</button>
+        <button type="submit" id="btn-submit-pin-warga" class="px-5 py-2 rounded-full asx-bg-primary text-sm font-bold">Buka Akses</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 2. Modal Login Pengurus / Owner -->
+  <dialog id="modal-login-admin" class="asx-modal max-w-sm w-[calc(100%-2rem)]">
+    <div class="flex items-center gap-3 mb-4">
+      <div class="w-11 h-11 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-[24px]">admin_panel_settings</span>
+      </div>
+      <div>
+        <h3 class="font-headline font-bold text-xl">Login Pengurus / Owner</h3>
+        <p class="text-xs asx-text-muted">Pilih peran dan masukkan password</p>
+      </div>
+    </div>
+    <form id="form-login-admin" class="space-y-3.5">
+      <div>
+        <label for="login-role-select" class="block text-xs font-bold mb-1">Peran Akun</label>
+        <select id="login-role-select" class="asx-input">
+          <option value="owner">Owner / Ketua (Akses Penuh)</option>
+          <option value="pengurus">Pengurus / Operator</option>
+        </select>
+      </div>
+      <div>
+        <label for="input-admin-password" class="block text-xs font-bold mb-1">Password</label>
+        <div class="relative">
+          <input type="password" id="input-admin-password" required placeholder="Masukkan password..." class="asx-input !pr-11">
+          <button type="button" data-toggle-pass="input-admin-password" class="absolute right-3 top-1/2 -translate-y-1/2 asx-text-muted"><span class="material-symbols-outlined text-[21px]">visibility</span></button>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" data-close-modal="modal-login-admin" class="px-4 py-2 rounded-full border asx-border-std text-sm font-bold">Batal</button>
+        <button type="submit" id="btn-login-submit" class="px-5 py-2 rounded-full asx-bg-primary text-sm font-bold">Masuk Panel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 3. Modal Ikon Kunci Owner (Ganti Backend / Reset Koneksi Onboarding) -->
+  <dialog id="modal-owner-backend" class="asx-modal max-w-md w-[calc(100%-2rem)]">
+    <div class="flex items-center gap-3 mb-3">
+      <div class="w-11 h-11 rounded-full bg-[#FF6B00]/15 text-[#FF6B00] flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-[24px]">key</span>
+      </div>
+      <div>
+        <h3 class="font-headline font-bold text-xl">Koneksi Backend (Khusus Owner)</h3>
+        <p class="text-xs asx-text-muted">Ganti URL /exec atau ID Deployment AKfycb... tanpa edit kode</p>
+      </div>
+    </div>
+    <form id="form-owner-backend" class="space-y-3.5">
+      <div>
+        <label for="owner-backend-input" class="block text-xs font-bold mb-1">URL /exec atau ID Deployment Baru</label>
+        <input type="text" id="owner-backend-input" required placeholder="AKfycb... atau https://script.google.com/..." class="asx-input font-mono text-xs">
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t asx-border-std">
+        <button type="button" id="btn-reset-onboarding" class="px-3.5 py-2 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Putus &amp; Ke Onboarding</button>
+        <div class="flex gap-2">
+          <button type="button" data-close-modal="modal-owner-backend" class="px-4 py-2 rounded-full border asx-border-std text-xs font-bold">Batal</button>
+          <button type="submit" id="btn-save-owner-backend" class="px-4 py-2 rounded-full bg-[#FF6B00] hover:bg-[#E55D00] text-white text-xs font-bold">Uji &amp; Ganti Backend</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 4. Modal Riwayat Iuran 12 Bulan per Unit -->
+  <dialog id="modal-riwayat-iuran" class="asx-modal max-w-2xl w-[calc(100%-1.5rem)]">
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b asx-border-std">
+      <div>
+        <h3 id="riwayat-unit-title" class="font-headline font-bold text-xl">Riwayat Iuran 12 Bulan</h3>
+        <p id="riwayat-unit-sub" class="text-xs asx-text-muted font-mono"></p>
+      </div>
+      <div class="flex items-center gap-2">
+        <select id="riwayat-tahun-select" class="asx-input !w-auto !py-1.5 text-sm font-mono font-bold"></select>
+        <button type="button" data-close-modal="modal-riwayat-iuran" class="w-9 h-9 rounded-full asx-surface-low flex items-center justify-center"><span class="material-symbols-outlined">close</span></button>
+      </div>
+    </div>
+    <div id="riwayat-bulan-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 my-4"></div>
+    <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t asx-border-std">
+      <button type="button" id="btn-riwayat-bayar-qris" class="px-4 py-2 rounded-full asx-bg-primary text-xs sm:text-sm font-bold inline-flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[18px]">qr_code_2</span>
+        <span>Bayar via QRIS</span>
+      </button>
+      <button type="button" id="btn-riwayat-rapel-admin" class="hidden px-4 py-2 rounded-full bg-emerald-600 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[18px]">event_repeat</span>
+        <span>Catat Rapel Multi-Bulan</span>
+      </button>
+    </div>
+  </dialog>
+
+  <!-- 5. Modal Bayar Iuran QRIS / Transfer (Sisi Warga) -->
+  <dialog id="modal-bayar-qris" class="asx-modal max-w-lg w-[calc(100%-1.5rem)]">
+    <div class="flex items-center justify-between pb-3 border-b asx-border-std">
+      <h3 class="font-headline font-bold text-xl">Bayar Iuran &amp; Konfirmasi WA</h3>
+      <button type="button" data-close-modal="modal-bayar-qris" class="w-9 h-9 rounded-full asx-surface-low flex items-center justify-center"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <form id="form-bayar-qris" class="space-y-3.5 mt-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold mb-1">Pilih Unit Hunian *</label>
+          <select id="qris-unit-select" required class="asx-input text-sm"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Metode Bayar</label>
+          <select id="qris-metode-select" class="asx-input text-sm">
+            <option value="QRIS">QRIS</option>
+            <option value="Transfer">Transfer Bank</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold mb-1">Pilih Bulan yang Dibayar (bisa lebih dari 1) *</label>
+        <div id="qris-bulan-checklist" class="grid grid-cols-3 sm:grid-cols-4 gap-1.5 p-2.5 rounded-xl asx-surface-low border asx-border-std max-h-40 overflow-y-auto"></div>
+      </div>
+
+      <div class="p-3.5 rounded-xl asx-surface-low border asx-border-std flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="text-center sm:text-left">
+          <p class="text-xs asx-text-muted font-bold">Total Tagihan Terpilih</p>
+          <p id="qris-total-nominal" class="font-mono font-bold text-2xl asx-text-primary tabular-nums">Rp 0</p>
+          <p id="qris-info-rekening" class="text-xs font-mono asx-text-muted mt-1"></p>
+        </div>
+        <img id="qris-modal-img" src="" alt="QRIS Pembayaran" class="hidden w-36 h-36 object-contain bg-white rounded-xl p-1.5 border asx-border-std cursor-pointer">
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold mb-1">Upload Bukti Pembayaran (Opsional)</label>
+        <input type="file" id="qris-bukti-input" accept="image/*" class="block w-full text-xs">
+        <img id="qris-bukti-preview" src="" alt="Bukti Bayar" class="hidden mt-2 w-full h-32 object-cover rounded-xl border asx-border-std">
+      </div>
+      <div>
+        <label class="block text-xs font-bold mb-1">Catatan (Opsional)</label>
+        <input type="text" id="qris-catatan-input" placeholder="Contoh: Transfer a.n. Budi" class="asx-input text-sm">
+      </div>
+      <p class="text-[11px] asx-text-muted">Status tercatat sebagai <strong>Menunggu Verifikasi</strong> sampai dikonfirmasi Bendahara/Pengurus.</p>
+      <button type="submit" id="btn-submit-qris" class="w-full py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm inline-flex items-center justify-center gap-2">
+        <span class="material-symbols-outlined text-[20px]">send</span>
+        <span>Kirim Konfirmasi &amp; Buka WA Bendahara</span>
+      </button>
+    </form>
+  </dialog>
+
+  <!-- 6. Modal Rapel Multi-Bulan (Pengurus & Owner) -->
+  <dialog id="modal-rapel-iuran" class="asx-modal max-w-md w-[calc(100%-1.5rem)]">
+    <div class="flex items-center justify-between pb-3 border-b asx-border-std">
+      <h3 class="font-headline font-bold text-xl">Catat Rapel Multi-Bulan</h3>
+      <button type="button" data-close-modal="modal-rapel-iuran" class="w-9 h-9 rounded-full asx-surface-low flex items-center justify-center"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <form id="form-rapel-iuran" class="space-y-3.5 mt-4">
+      <input type="hidden" id="rapel-id-hunian">
+      <p id="rapel-unit-label" class="font-mono text-sm font-bold asx-text-primary"></p>
+      <div id="rapel-bulan-checklist" class="grid grid-cols-3 gap-1.5 p-2.5 rounded-xl asx-surface-low border asx-border-std"></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold mb-1">Metode</label>
+          <select id="rapel-metode" class="asx-input text-sm"><option value="Tunai">Tunai</option><option value="Transfer">Transfer</option><option value="QRIS">QRIS</option></select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Status</label>
+          <select id="rapel-status" class="asx-input text-sm"><option value="Lunas">Lunas</option><option value="Belum Lunas">Belum Lunas</option></select>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold mb-1">Keterangan</label>
+        <input type="text" id="rapel-keterangan" placeholder="Contoh: Rapel 3 bulan tunai" class="asx-input text-sm">
+      </div>
+      <button type="submit" id="btn-submit-rapel" class="w-full py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">Simpan Rapel Iuran</button>
+    </form>
+  </dialog>
+
+  <!-- 7. Modal Kwitansi Digital (Canvas PNG) -->
+  <dialog id="modal-kwitansi" class="asx-modal max-w-md w-[calc(100%-1.5rem)] text-center">
+    <div class="flex items-center justify-between pb-3 border-b asx-border-std mb-3">
+      <h3 class="font-headline font-bold text-xl">Kwitansi Iuran Digital</h3>
+      <button type="button" data-close-modal="modal-kwitansi" class="w-9 h-9 rounded-full asx-surface-low flex items-center justify-center"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <canvas id="kwitansi-canvas" width="760" height="520" class="w-full rounded-xl border asx-border-std shadow-sm"></canvas>
+    <div class="flex justify-end gap-2 mt-4">
+      <button type="button" data-close-modal="modal-kwitansi" class="px-4 py-2 rounded-full border asx-border-std text-sm font-bold">Tutup</button>
+      <button type="button" id="btn-download-kwitansi" class="px-5 py-2 rounded-full asx-bg-primary text-sm font-bold inline-flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[18px]">download</span>
+        <span>Unduh Kwitansi (PNG)</span>
+      </button>
+    </div>
+  </dialog>
+
+  <!-- 8. Modal Import Massal CSV (Owner Only) -->
+  <dialog id="modal-csv-import" class="asx-modal max-w-2xl w-[calc(100%-1.5rem)]">
+    <div class="flex items-center justify-between pb-3 border-b asx-border-std">
+      <div>
+        <h3 class="font-headline font-bold text-xl">Import Massal Warga (CSV)</h3>
+        <p class="text-xs asx-text-muted">Batas aman 500 baris/unggah &bull; Validasi anti-duplikat otomatis sebelum disimpan</p>
+      </div>
+      <button type="button" data-close-modal="modal-csv-import" class="w-9 h-9 rounded-full asx-surface-low flex items-center justify-center"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <div class="space-y-3.5 mt-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="btn-download-csv-template" class="px-4 py-2 rounded-full asx-surface-low border asx-border-std text-xs font-bold inline-flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[17px]">download</span>
+          <span>Download Template CSV (Excel-Ready)</span>
+        </button>
+        <input type="file" id="csv-file-input" accept=".csv,text/csv" class="text-xs">
+      </div>
+      <div id="csv-preview-summary" class="hidden p-3 rounded-xl asx-surface-low text-xs font-mono font-bold"></div>
+      <div id="csv-preview-wrap" class="hidden max-h-56 overflow-auto rounded-xl border asx-border-std">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead class="asx-surface-low"><tr><th class="p-2">ID Hunian</th><th class="p-2">Blok</th><th class="p-2">Nama</th><th class="p-2">Status Validasi</th></tr></thead>
+          <tbody id="csv-preview-tbody" class="divide-y asx-border-std"></tbody>
+        </table>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" data-close-modal="modal-csv-import" class="px-4 py-2 rounded-full border asx-border-std text-sm font-bold">Batal</button>
+        <button type="button" id="btn-submit-csv-import" disabled class="px-5 py-2 rounded-full bg-emerald-600 text-white text-sm font-bold disabled:opacity-40">Proses Import Batch</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 9. Modal Detail Berita -->
+  <dialog id="modal-detail-berita" class="asx-modal !p-0 max-w-xl w-[calc(100%-1.5rem)] overflow-hidden">
+    <div id="detail-berita-content"></div>
+  </dialog>
+
+  <!-- 10. Modal Tiket WhatsApp -->
+  <dialog id="modal-tiket-wa" class="asx-modal max-w-md w-[calc(100%-1.5rem)] text-center">
+    <div class="space-y-3">
+      <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
+        <span class="material-symbols-outlined text-3xl">check_circle</span>
+      </div>
+      <h3 id="tiket-modal-title" class="font-headline font-bold text-2xl">Berhasil Terkirim!</h3>
+      <p id="tiket-modal-id" class="font-mono text-sm font-bold px-3.5 py-1 rounded-full asx-surface-low inline-block asx-text-primary"></p>
+      <div id="tiket-modal-summary" class="text-left p-3.5 rounded-xl asx-surface-low text-xs whitespace-pre-line font-mono"></div>
+      <div class="flex flex-col sm:flex-row gap-2 pt-2">
+        <a id="btn-forward-wa" href="#" target="_blank" rel="noopener" class="flex-1 py-2.5 px-4 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold inline-flex items-center justify-center gap-1.5">
+          <span class="material-symbols-outlined text-[19px]">send</span>
+          <span>Teruskan ke WhatsApp</span>
+        </a>
+        <button type="button" data-close-modal="modal-tiket-wa" class="py-2.5 px-5 rounded-full border asx-border-std text-sm font-bold">Tutup</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 11. Modal CRUD Warga (Owner) -->
+  <dialog id="modal-crud-warga" class="asx-modal max-w-md w-[calc(100%-1.5rem)]">
+    <h3 id="modal-warga-title" class="font-headline font-bold text-xl mb-3">Data Hunian Warga</h3>
+    <form id="form-crud-warga" class="space-y-3">
+      <input type="hidden" id="crud-warga-original-id">
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="block text-xs font-bold mb-1">Blok / No *</label><input type="text" id="crud-warga-blok" required placeholder="A01" class="asx-input uppercase font-mono"></div>
+        <div><label class="block text-xs font-bold mb-1">ID Hunian *</label><input type="text" id="crud-warga-id" required placeholder="WG-A01" class="asx-input uppercase font-mono"></div>
+      </div>
+      <div><label class="block text-xs font-bold mb-1">Nama Kepala Keluarga *</label><input type="text" id="crud-warga-nama" required class="asx-input"></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="block text-xs font-bold mb-1">No. WA (62...)</label><input type="tel" id="crud-warga-wa" placeholder="62812..." class="asx-input font-mono"></div>
+        <div><label class="block text-xs font-bold mb-1">Nominal Khusus (0=Default)</label><input type="number" id="crud-warga-nominal" min="0" placeholder="0" class="asx-input font-mono"></div>
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <div><label class="block text-xs font-bold mb-1">Hunian</label><select id="crud-warga-status" class="asx-input text-xs"><option value="Pemilik">Pemilik</option><option value="Kontrak">Kontrak</option><option value="Kosong">Kosong</option></select></div>
+        <div><label class="block text-xs font-bold mb-1">Iuran</label><select id="crud-warga-iuran" class="asx-input text-xs"><option value="Lunas">Lunas</option><option value="Belum Lunas">Belum Lunas</option></select></div>
+        <div><label class="block text-xs font-bold mb-1">Aktif</label><select id="crud-warga-aktif" class="asx-input text-xs"><option value="Ya">Ya</option><option value="Tidak">Tidak</option></select></div>
+      </div>
+      <div><label class="block text-xs font-bold mb-1">Keterangan</label><textarea id="crud-warga-keterangan" rows="2" class="asx-input text-sm"></textarea></div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" data-close-modal="modal-crud-warga" class="px-4 py-2 rounded-full border asx-border-std text-sm font-bold">Batal</button>
+        <button type="submit" id="btn-submit-warga" class="px-5 py-2 rounded-full asx-bg-primary text-sm font-bold">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 12. Modal CRUD Kas (Owner) -->
+  <dialog id="modal-crud-kas" class="asx-modal max-w-md w-[calc(100%-1.5rem)]">
+    <h3 id="modal-kas-title" class="font-headline font-bold text-xl mb-3">Catat Mutasi Kas</h3>
+    <form id="form-crud-kas" class="space-y-3">
+      <input type="hidden" id="crud-kas-id">
+      <input type="hidden" id="crud-kas-bukti-url">
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="block text-xs font-bold mb-1">Jenis</label><select id="crud-kas-jenis" class="asx-input"><option value="Masuk">Masuk (+)</option><option value="Keluar">Keluar (-)</option></select></div>
+        <div><label class="block text-xs font-bold mb-1">Tanggal</label><input type="date" id="crud-kas-tanggal" required class="asx-input font-mono"></div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="block text-xs font-bold mb-1">Kategori</label><input type="text" id="crud-kas-kategori" required placeholder="Iuran / Kebersihan" class="asx-input"></div>
+        <div><label class="block text-xs font-bold mb-1">Nominal (Rp)</label><input type="number" id="crud-kas-nominal" required min="1" class="asx-input font-mono"></div>
+      </div>
+      <div><label class="block text-xs font-bold mb-1">Keterangan</label><input type="text" id="crud-kas-keterangan" required class="asx-input"></div>
+      <div>
+        <label class="block text-xs font-bold mb-1">Upload Foto Nota (Opsional)</label>
+        <input type="file" id="crud-kas-bukti-input" accept="image/*" class="block w-full text-xs">
+        <img id="crud-kas-bukti-preview" src="" alt="" class="hidden mt-2 w-full h-32 object-cover rounded-xl border asx-border-std">
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" data-close-modal="modal-crud-kas" class="px-4 py-2 rounded-full border asx-border-std text-sm font-bold">Batal</button>
+        <button type="submit" id="btn-submit-kas" class="px-5 py-2 rounded-full bg-emerald-600 text-white text-sm font-bold">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 13. Modal CRUD Berita (Pengurus & Owner) -->
+  <dialog id="modal-crud-berita" class="asx-modal max-w-lg w-[calc(100%-1.5rem)]">
+    <h3 id="modal-berita-title" class="font-headline font-bold text-xl mb-3">Kelola Pengumuman</h3>
+    <form id="form-crud-berita" class="space-y-3">
+      <input type="hidden" id="crud-berita-id">
+      <input type="hidden" id="crud-berita-foto-url">
+      <div><label class="block text-xs font-bold mb-1">Judul *</label><input type="text" id="crud-berita-judul" required class="asx-input"></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="block text-xs font-bold mb-1">Kategori</label><select id="crud-berita-kategori" class="asx-input"><option value="Kerja Bakti">Kerja Bakti</option><option value="Rapat RT">Rapat RT</option><option value="Posyandu">Posyandu</option><option value="Keamanan">Keamanan</option></select></div>
+        <div><label class="block text-xs font-bold mb-1">Tanggal</label><input type="date" id="crud-berita-tanggal" required class="asx-input font-mono"></div>
+      </div>
+      <div><label class="block text-xs font-bold mb-1">Ringkasan *</label><input type="text" id="crud-berita-ringkasan" required class="asx-input"></div>
+      <div><label class="block text-xs font-bold mb-1">Isi Lengkap *</label><textarea id="crud-berita-isi" rows="4" required class="asx-input"></textarea></div>
+      <div>
+        <label class="block text-xs font-bold mb-1">Upload Foto Kegiatan</label>
+        <input type="file" id="crud-berita-foto-input" accept="image/*" class="block w-full text-xs">
+        <img id="crud-berita-foto-preview" src="" alt="" class="hidden mt-2 w-full h-32 object-cover rounded-xl border asx-border-std">
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" data-close-modal="modal-crud-berita" class="px-4 py-2 rounded-full border asx-border-std text-sm font-bold">Batal</button>
+        <button type="submit" id="btn-submit-berita" class="px-5 py-2 rounded-full asx-bg-primary text-sm font-bold">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 14. Modal CRUD Direktori (Owner) -->
+  <dialog id="modal-crud-direktori" class="asx-modal max-w-md w-[calc(100%-1.5rem)]">
+    <h3 id="modal-dir-title" class="font-headline font-bold text-xl mb-3">Kelola Direktori</h3>
+    <form id="form-crud-direktori" class="space-y-3">
+      <input type="hidden" id="crud-dir-id">
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="block text-xs font-bold mb-1">Tipe</label><select id="crud-dir-tipe" class="asx-input"><option value="Pengurus">Pengurus</option><option value="UMKM">UMKM</option></select></div>
+        <div><label class="block text-xs font-bold mb-1">Blok</label><input type="text" id="crud-dir-blok" required class="asx-input uppercase font-mono"></div>
+      </div>
+      <div><label class="block text-xs font-bold mb-1">Nama Pengurus / Usaha *</label><input type="text" id="crud-dir-nama" required class="asx-input"></div>
+      <div><label class="block text-xs font-bold mb-1">Jabatan / Bidang Usaha *</label><input type="text" id="crud-dir-peran" required class="asx-input"></div>
+      <div><label class="block text-xs font-bold mb-1">No. WhatsApp (62...) *</label><input type="tel" id="crud-dir-wa" required class="asx-input font-mono"></div>
+      <div><label class="block text-xs font-bold mb-1">Keterangan</label><textarea id="crud-dir-ket" rows="2" class="asx-input"></textarea></div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" data-close-modal="modal-crud-direktori" class="px-4 py-2 rounded-full border asx-border-std text-sm font-bold">Batal</button>
+        <button type="submit" id="btn-submit-dir" class="px-5 py-2 rounded-full bg-amber-600 text-white text-sm font-bold">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 15. Modal Image Viewer -->
+  <dialog id="modal-image-viewer" class="asx-modal !bg-[#111318] !text-white !p-3 max-w-lg w-[calc(100%-1.5rem)]">
+    <div class="flex justify-between items-center pb-2 px-1">
+      <span id="image-viewer-caption" class="text-sm font-bold truncate">Pratinjau Gambar</span>
+      <button type="button" data-close-modal="modal-image-viewer" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">close</span></button>
+    </div>
+    <img id="image-viewer-src" src="" alt="Pratinjau" class="w-full max-h-[75vh] object-contain rounded-xl bg-black">
+  </dialog>
+
+  <!-- 16. Modal Konfirmasi Custom (Pengganti Dialog Konfirmasi Browser) -->
+  <dialog id="modal-confirm" class="asx-modal max-w-sm w-[calc(100%-2rem)]">
+    <h3 id="confirm-title" class="font-headline font-bold text-xl">Konfirmasi Aksi</h3>
+    <p id="confirm-message" class="text-sm asx-text-muted mt-2"></p>
+    <div class="flex justify-end gap-2 mt-5">
+      <button type="button" id="btn-confirm-cancel" class="px-4 py-2 rounded-full border asx-border-std text-sm font-bold">Batal</button>
+      <button type="button" id="btn-confirm-ok" class="px-5 py-2 rounded-full bg-red-600 hover:bg-red-700 text-white text-sm font-bold">Ya, Lanjutkan</button>
+    </div>
+  </dialog>
+
+  <!-- QR Generator Library & Modular Scripts (Semua Sejajar di Root + defer) -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
+  <script src="/app-core.js" defer></script>
+  <script src="/app-public.js" defer></script>
+  <script src="/app-iuran.js" defer></script>
+  <script src="/app-admin.js" defer></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('/sw.js').catch(function() {});
+      });
+    }
+  </script>
+</body>
+</html>
